@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Blood Requests | LifeLink</title>
+    <link rel="stylesheet" href="../../css/style.css">
+
+    <style>
+        .page-content {
+            width: 95%;
+            max-width: 1400px;
+            margin: 40px auto;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .filter-container input,
+        .filter-container select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            min-width: 180px;
+            flex: 1;
+        }
+
+        .filter-container input:focus,
+        .filter-container select:focus {
+            outline: none;
+            border-color: #d62839;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #d62839;
+            color: white;
+        }
+
+        button {
+            border: none;
+            padding: 8px 12px;
+            margin: 3px;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .approve {
+            background: #198754;
+        }
+
+        .reject {
+            background: #dc3545;
+        }
+
+        .match {
+            background: #7b2cbf;
+        }
+
+        .schedule {
+            background: #198754;
+        }
+
+        .urgency {
+            font-weight: bold;
+        }
+
+        .critical, .high {
+            color: #d62839;
+        }
+
+        .moderate {
+            color: #e68a00;
+        }
+
+        .low {
+            color: green;
+        }
+
+        #matchingSection {
+            display: none;
+            background: white;
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #ddd;
+        }
+
+        #matchingSection h2 {
+            color: #d62839;
+        }
+
+        .close-btn {
+            background: #555;
+            float: right;
+        }
+
+        #message, #matchingMessage {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="../../index.html" class="logo">🩸 LifeLink</a>
+    <nav>
+        <a href="staff-dashboard.html">Dashboard</a>
+        <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+</header>
+
+<main class="page-content">
+
+    <span class="section-label">HOSPITAL STAFF PORTAL</span>
+    <h1>Blood Requests</h1>
+    <p>Review requests, approve them, and coordinate suitable donors.</p>
+
+    <div class="filter-container">
+
+        <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by patient name..."
+                oninput="filterRequests()"
+        >
+
+        <select id="bloodGroupFilter" onchange="filterRequests()">
+            <option value="">All Blood Groups</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+        </select>
+
+        <select id="urgencyFilter" onchange="filterRequests()">
+            <option value="">All Urgency Levels</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Low">Low</option>
+        </select>
+
+        <select id="statusFilter" onchange="filterRequests()">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Completed">Completed</option>
+        </select>
+
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Requester</th>
+                <th>Hospital</th>
+                <th>Blood Group</th>
+                <th>Units</th>
+                <th>Date Needed</th>
+                <th>Reason</th>
+                <th>Urgency</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody id="requestTable">
+            <tr>
+                <td colspan="12">Loading requests...</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p id="message"></p>
+
+    <section id="matchingSection">
+
+        <button class="close-btn" onclick="closeMatching()">Close</button>
+
+        <h2>Matching Donors</h2>
+        <p id="matchingMessage">Loading matching donors...</p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>Donor ID</th>
+                    <th>Full Name</th>
+                    <th>Blood Group</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Preferred Hospital</th>
+                    <th>Donation Date</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody id="matchingTable"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+    let currentRequestId = null;
+    let currentRequestUnits = 1;
+
+    async function updateStatus(requestId, status) {
+
+        const confirmed = confirm(
+            "Are you sure you want to mark this request as " + status + "?"
+        );
+
+        if (!confirmed) return;
+
+        const message = document.getElementById("message");
+
+        try {
+
+            const response = await fetch("../../update-request-status", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    requestId: requestId,
+                    status: status
+                })
+            });
+
+            const result = await response.json();
+
+            message.textContent = result.message;
+
+            if (response.ok) {
+                loadRequests();
+            }
+
+        } catch (error) {
+            message.textContent = "Cannot connect to the server.";
+        }
+    }
+
+    async function findMatchingDonors(requestId, units) {
+
+        currentRequestId = requestId;
+        currentRequestUnits = units;
+
+        const section = document.getElementById("matchingSection");
+        const table = document.getElementById("matchingTable");
+        const message = document.getElementById("matchingMessage");
+
+        section.style.display = "block";
+        table.innerHTML = "";
+        message.textContent = "Loading matching donors...";
+
+        try {
+
+            const response = await fetch(
+                "../../find-matching-donors?requestId=" + requestId,
+                {
+                    credentials: "include"
+                }
+            );
+
+            const result = await response.json();
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.href = "../public/login.html";
+                return;
+            }
+
+            if (!response.ok) {
+                message.textContent =
+                    result.message || "Unable to find matching donors.";
+                return;
+            }
+
+            const donors = result.matchingDonors || [];
+
+            if (donors.length === 0) {
+                message.textContent = "No matching available donors found.";
+                return;
+            }
+
+            message.textContent =
+                donors.length + " matching donor(s) found.";
+
+            donors.forEach(donor => {
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    donor.donorId,
+                    donor.fullName,
+                    donor.bloodGroup,
+                    donor.age,
+                    donor.gender,
+                    donor.phone,
+                    donor.email,
+                    donor.hospital,
+                    donor.donationDate
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "";
+                    row.appendChild(cell);
+                });
+
+                const actionCell = document.createElement("td");
+
+                const scheduleButton = document.createElement("button");
+                scheduleButton.className = "schedule";
+                scheduleButton.textContent = "Schedule Donation";
+
+                scheduleButton.addEventListener("click", function () {
+                    scheduleDonation(donor);
+                });
+
+                actionCell.appendChild(scheduleButton);
+                row.appendChild(actionCell);
+
+                table.appendChild(row);
+
+            });
+
+        } catch (error) {
+            message.textContent = "Cannot connect to the server.";
+        }
+    }
+
+    async function scheduleDonation(donor) {
+
+        const today = new Date().toISOString().split("T")[0];
+
+        const defaultDate =
+            donor.donationDate && donor.donationDate >= today
+                ? donor.donationDate
+                : today;
+
+        const donationDate = prompt(
+            "Enter the donation date (YYYY-MM-DD):",
+            defaultDate
+        );
+
+        if (!donationDate) return;
+
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(donationDate)) {
+            alert("Please enter the date in YYYY-MM-DD format.");
+            return;
+        }
+
+        const unitsInput = prompt(
+            "Enter the number of units to be donated:",
+            currentRequestUnits
+        );
+
+        if (unitsInput === null) return;
+
+        const unitsDonated = Number(unitsInput);
+
+        if (!Number.isInteger(unitsDonated) || unitsDonated <= 0) {
+            alert("Please enter a valid positive number of units.");
+            return;
+        }
+
+        const staffNotes = prompt(
+            "Enter staff notes (optional):",
+            ""
+        );
+
+        if (staffNotes === null) return;
+
+        const confirmed = confirm(
+            "Schedule donation for " + donor.fullName +
+            " on " + donationDate + "?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+            const response = await fetch("../../schedule-donation", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    donorId: donor.donorId,
+                    requestId: currentRequestId,
+                    donationDate: donationDate,
+                    unitsDonated: unitsDonated,
+                    staffNotes: staffNotes
+                })
+            });
+
+            const result = await response.json();
+
+            alert(result.message);
+
+            if (response.ok) {
+                closeMatching();
+                document.getElementById("message").textContent =
+                    "Donation successfully scheduled.";
+            }
+
+        } catch (error) {
+            alert("Cannot connect to the server.");
+        }
+    }
+
+    function closeMatching() {
+        document.getElementById("matchingSection").style.display = "none";
+    }
+
+    async function loadRequests() {
+
+        const table = document.getElementById("requestTable");
+        const message = document.getElementById("message");
+
+        try {
+
+            const response = await fetch("../../manage-requests", {
+                credentials: "include"
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.href = "../public/login.html";
+                return;
+            }
+
+            const requests = await response.json();
+
+            table.innerHTML = "";
+
+            if (!response.ok) {
+                message.textContent =
+                    requests.message || "Unable to load requests.";
+                return;
+            }
+
+            if (requests.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="12">No blood requests found.</td></tr>';
+                return;
+            }
+
+            requests.forEach(item => {
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    item.requestId,
+                    item.patientName,
+                    item.doctorName,
+                    item.requesterName,
+                    item.hospital,
+                    item.bloodGroup,
+                    item.units,
+                    item.dateNeeded,
+                    item.reason,
+                    item.urgency,
+                    item.status
+                ];
+
+                values.forEach((value, index) => {
+
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "";
+
+                    if (index === 9) {
+                        cell.className =
+                            "urgency " + String(item.urgency).toLowerCase();
+                    }
+
+                    row.appendChild(cell);
+
+                });
+
+                const actions = document.createElement("td");
+
+                if (item.status === "Pending") {
+
+                    const approveButton = document.createElement("button");
+                    approveButton.className = "approve";
+                    approveButton.textContent = "Approve";
+                    approveButton.onclick = () =>
+                        updateStatus(item.requestId, "Approved");
+
+                    const rejectButton = document.createElement("button");
+                    rejectButton.className = "reject";
+                    rejectButton.textContent = "Reject";
+                    rejectButton.onclick = () =>
+                        updateStatus(item.requestId, "Rejected");
+
+                    actions.appendChild(approveButton);
+                    actions.appendChild(rejectButton);
+
+                } else if (item.status === "Approved") {
+
+                    const matchButton = document.createElement("button");
+                    matchButton.className = "match";
+                    matchButton.textContent = "Find Matching Donors";
+                    matchButton.onclick = () =>
+                        findMatchingDonors(item.requestId, item.units);
+
+                    actions.appendChild(matchButton);
+
+                } else {
+                    actions.textContent = "No actions";
+                }
+
+                row.appendChild(actions);
+                table.appendChild(row);
+
+            });
+
+            filterRequests();
+
+        } catch (error) {
+            message.textContent = "Cannot connect to the server.";
+        }
+    }
+
+    function filterRequests() {
+
+        const search = document.getElementById("searchInput").value.toLowerCase();
+        const bloodGroup = document.getElementById("bloodGroupFilter").value;
+        const urgency = document.getElementById("urgencyFilter").value;
+        const status = document.getElementById("statusFilter").value;
+
+        const rows = document.querySelectorAll("#requestTable tr");
+
+        rows.forEach(row => {
+
+            if (row.cells.length < 12) return;
+
+            const patient = row.cells[1].textContent.toLowerCase();
+            const group = row.cells[5].textContent.trim();
+            const rowUrgency = row.cells[9].textContent.trim();
+            const rowStatus = row.cells[10].textContent.trim();
+
+            const matchesSearch = patient.includes(search);
+            const matchesBlood = !bloodGroup || group === bloodGroup;
+            const matchesUrgency = !urgency || rowUrgency === urgency;
+            const matchesStatus = !status || rowStatus === status;
+
+            row.style.display =
+                matchesSearch &&
+                matchesBlood &&
+                matchesUrgency &&
+                matchesStatus
+                    ? ""
+                    : "none";
+
+        });
+    }
+
+    document.getElementById("logoutBtn").addEventListener(
+        "click",
+        async function(event) {
+
+            event.preventDefault();
+
+            await fetch("../../logout", {
+                method: "POST",
+                credentials: "include"
+            });
+
+            window.location.href = "../public/login.html";
+        }
+    );
+
+    loadRequests();
+
+</script>
+
+</body>
+</html>

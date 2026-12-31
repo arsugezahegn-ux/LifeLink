@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipient Dashboard | LifeLink</title>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="../../index.html" class="logo">🩸 LifeLink</a>
+    <nav>
+        <a href="../../index.html">Home</a>
+        <a href="login.html" id="logout">Logout</a>
+        <a href="notifications.html">🔔 Notifications</a>
+    </nav>
+</header>
+
+<main class="auth-container">
+    <div class="auth-card">
+        <span class="section-label">RECIPIENT PORTAL</span>
+        <h1>Welcome to LifeLink!</h1>
+        <p>We are here to help coordinate your blood request through hospital staff.</p>
+
+        <h3>Recipient Dashboard</h3>
+
+        <p>From here, you will be able to:</p>
+
+        <ul>
+            <li>Submit a blood request.</li>
+            <li>Select your hospital.</li>
+            <li>Provide patient and doctor information.</li>
+            <li>Track your request status.</li>
+            <li>Receive updates from hospital staff.</li>
+        </ul>
+
+        <a href="recipient-registration.html" class="btn-primary">
+            Request Blood
+        </a>
+    </div>
+</main>
+
+<script>
+    document.getElementById("logout").addEventListener("click", async function(event) {
+        event.preventDefault();
+
+        await fetch("../../logout", {
+            method: "POST",
+            credentials: "include"
+        });
+
+        window.location.href = "login.html";
+    });
+</script>
+
+</body>
+</html>

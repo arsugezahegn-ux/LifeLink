@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics | LifeLink</title>
+    <link rel="stylesheet" href="../../css/style.css">
+
+    <style>
+
+        @media print {
+            .back-button,
+            .refresh-button,
+            .download-button {
+                display: none;
+            }
+
+            body {
+                background: white;
+            }
+
+            .reports-container {
+                width: 100%;
+                margin: 0;
+            }
+
+            .report-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                page-break-inside: avoid;
+            }
+        }
+        .reports-container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 40px auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .page-header h1 {
+            color: #c62828;
+        }
+
+        .report-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .report-card h2 {
+            color: #c62828;
+            margin-bottom: 20px;
+        }
+
+        .report-row {
+            margin-bottom: 20px;
+        }
+
+        .report-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        .bar-background {
+            width: 100%;
+            height: 18px;
+            background: #f1f1f1;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0;
+            background: #c62828;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .status-bar {
+            background: #2e7d32;
+        }
+
+        .scheduled-bar {
+            background: #1976d2;
+        }
+
+        .cancelled-bar {
+            background: #757575;
+        }
+
+        .empty-message {
+            color: #777;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .error-message {
+            color: #c62828;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #c62828;
+            color: white;
+            text-decoration: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+
+        .back-button:hover {
+            background: #a51f1f;
+        }
+
+        .refresh-button {
+            display: block;
+            margin: 25px auto;
+            background: #c62828;
+            color: white;
+            padding: 11px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="reports-container">
+
+    <a href="staff-dashboard.html" class="back-button">
+        ← Back to Dashboard
+    </a>
+
+    <div class="page-header">
+        <h1>LifeLink Reports & Analytics</h1>
+        <p>Monitor blood requests and donation activities.</p>
+    </div>
+
+    <div id="errorMessage" class="error-message"></div>
+
+    <section class="report-card">
+        <h2>📅 Monthly Donation Statistics</h2>
+        <div id="monthlyDonations">
+            <p class="empty-message">Loading monthly statistics...</p>
+        </div>
+    </section>
+
+    <section class="report-card">
+        <h2>🩸 Blood Requests by Blood Group</h2>
+        <div id="bloodGroupRequests">
+            <p class="empty-message">Loading blood group statistics...</p>
+        </div>
+    </section>
+
+    <section class="report-card">
+        <h2>📊 Donation Status Overview</h2>
+        <div id="donationStatuses">
+            <p class="empty-message">Loading donation statuses...</p>
+        </div>
+    </section>
+
+    <button class="refresh-button download-button" onclick="downloadPDF()">
+        📄 Download Reports as PDF
+    </button>
+
+</div>
+
+<script>
+    function downloadPDF() {
+        window.print();
+    }
+    function createReportRow(label, value, maximum, colorClass = "") {
+        const percentage = maximum > 0
+            ? (value / maximum) * 100
+            : 0;
+
+        const row = document.createElement("div");
+        row.className = "report-row";
+
+        const labelContainer = document.createElement("div");
+        labelContainer.className = "report-label";
+
+        const name = document.createElement("span");
+        name.textContent = label;
+
+        const count = document.createElement("span");
+        count.textContent = value;
+
+        labelContainer.appendChild(name);
+        labelContainer.appendChild(count);
+
+        const background = document.createElement("div");
+        background.className = "bar-background";
+
+        const bar = document.createElement("div");
+        bar.className = "bar " + colorClass;
+        bar.style.width = percentage + "%";
+
+        background.appendChild(bar);
+
+        row.appendChild(labelContainer);
+        row.appendChild(background);
+
+        return row;
+    }
+
+    function loadMonthlyDonations(data) {
+        const container = document.getElementById("monthlyDonations");
+        container.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            container.innerHTML =
+                '<p class="empty-message">No donation records available.</p>';
+            return;
+        }
+
+        const maximum = Math.max(...data.map(item => item.total), 1);
+
+        data.forEach(item => {
+            const date = new Date(item.year, item.month - 1, 1);
+
+            const monthName = date.toLocaleString("en", {
+                month: "long",
+                year: "numeric"
+            });
+
+            const label = monthName +
+                " (Completed: " + item.completed + ")";
+
+            container.appendChild(
+                createReportRow(label, item.total, maximum)
+            );
+        });
+    }
+
+    function loadBloodGroupRequests(data) {
+        const container = document.getElementById("bloodGroupRequests");
+        container.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            container.innerHTML =
+                '<p class="empty-message">No blood requests available.</p>';
+            return;
+        }
+
+        const maximum = Math.max(...data.map(item => item.total), 1);
+
+        data.forEach(item => {
+            container.appendChild(
+                createReportRow(
+                    item.bloodGroup,
+                    item.total,
+                    maximum
+                )
+            );
+        });
+    }
+
+    function loadDonationStatuses(data) {
+        const container = document.getElementById("donationStatuses");
+        container.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            container.innerHTML =
+                '<p class="empty-message">No donation records available.</p>';
+            return;
+        }
+
+        const maximum = Math.max(...data.map(item => item.total), 1);
+
+        data.forEach(item => {
+            let colorClass = "";
+
+            if (item.status === "Completed") {
+                colorClass = "status-bar";
+            } else if (item.status === "Scheduled") {
+                colorClass = "scheduled-bar";
+            } else if (item.status === "Cancelled") {
+                colorClass = "cancelled-bar";
+            }
+
+            container.appendChild(
+                createReportRow(
+                    item.status,
+                    item.total,
+                    maximum,
+                    colorClass
+                )
+            );
+        });
+    }
+
+    function loadReports() {
+        document.getElementById("errorMessage").textContent = "";
+
+        fetch("../../reports", {
+            method: "GET",
+            credentials: "include"
+        })
+            .then(response => {
+                if (response.status === 401 || response.status === 403) {
+                    window.location.href = "../public/login.html";
+                    throw new Error("Unauthorized");
+                }
+
+                if (!response.ok) {
+                    throw new Error("Unable to load reports.");
+                }
+
+                return response.json();
+            })
+            .then(result => {
+                if (!result.success) {
+                    throw new Error(result.message || "Unable to load reports.");
+                }
+
+                loadMonthlyDonations(result.monthlyDonations);
+                loadBloodGroupRequests(result.requestsByBloodGroup);
+                loadDonationStatuses(result.donationStatuses);
+            })
+            .catch(error => {
+                if (error.message !== "Unauthorized") {
+                    document.getElementById("errorMessage").textContent =
+                        "Could not load reports. Please try again.";
+
+                    console.error(error);
+                }
+            });
+    }
+
+    loadReports();
+</script>
+
+</body>
+</html>

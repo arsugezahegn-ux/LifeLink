@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | LifeLink</title>
+    <link rel="stylesheet" href="../../css/style.css">
+
+    <style>
+        .notifications-container {
+            width: 90%;
+            max-width: 900px;
+            margin: 40px auto;
+        }
+
+        .notification-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #dc3545;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .notification-card.unread {
+            background: #fff5f5;
+        }
+
+        .notification-card p {
+            margin: 10px 0;
+        }
+
+        .notification-date {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .read-button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .read-button:hover {
+            background: #b52a37;
+        }
+
+        .unread-count {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🩸 LifeLink</h2>
+    <nav>
+        <a href="donor-dashboard.html">Dashboard</a>
+        <a href="../../logout" id="logoutLink">Logout</a>
+    </nav>
+</header>
+
+<main class="notifications-container">
+
+    <h1>Notification Center</h1>
+
+    <p>
+        Unread notifications:
+        <span class="unread-count" id="unreadCount">0</span>
+    </p>
+
+    <div id="notificationsList">
+        Loading notifications...
+    </div>
+
+</main>
+
+<script>
+    const notificationsList = document.getElementById("notificationsList");
+    const unreadCount = document.getElementById("unreadCount");
+
+    async function loadNotifications() {
+        try {
+            const response = await fetch("../../notifications", {
+                method: "GET",
+                credentials: "include"
+            });
+
+            if (response.status === 401) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Unable to load notifications.");
+            }
+
+            const data = await response.json();
+
+            unreadCount.textContent = data.unreadCount;
+
+            notificationsList.innerHTML = "";
+
+            if (data.notifications.length === 0) {
+                notificationsList.innerHTML =
+                    '<div class="empty-message">You have no notifications yet.</div>';
+                return;
+            }
+
+            data.notifications.forEach(notification => {
+                const card = document.createElement("div");
+
+                card.className = notification.isRead
+                    ? "notification-card"
+                    : "notification-card unread";
+
+                const message = document.createElement("p");
+                message.textContent = notification.message;
+
+                const date = document.createElement("small");
+                date.className = "notification-date";
+                date.textContent = notification.createdAt;
+
+                card.appendChild(message);
+                card.appendChild(date);
+
+                if (!notification.isRead) {
+                    const button = document.createElement("button");
+                    button.className = "read-button";
+                    button.textContent = "Mark as Read";
+
+                    button.addEventListener("click", () => {
+                        markAsRead(notification.notificationId);
+                    });
+
+                    card.appendChild(document.createElement("br"));
+                    card.appendChild(document.createElement("br"));
+                    card.appendChild(button);
+                } else {
+                    const label = document.createElement("p");
+                    label.textContent = "✓ Read";
+                    card.appendChild(label);
+                }
+
+                notificationsList.appendChild(card);
+            });
+
+        } catch (error) {
+            notificationsList.textContent =
+                "Unable to load notifications. Please try again.";
+            console.error(error);
+        }
+    }
+
+    async function markAsRead(notificationId) {
+        try {
+            const response = await fetch("../../mark-notification-read", {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ notificationId })
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not update notification.");
+            }
+
+            await loadNotifications();
+
+        } catch (error) {
+            alert("Unable to mark notification as read.");
+            console.error(error);
+        }
+    }
+
+    document.getElementById("logoutLink").addEventListener("click", async function(event) {
+        event.preventDefault();
+
+        await fetch("../../logout", {
+            method: "POST",
+            credentials: "include"
+        });
+
+        window.location.href = "login.html";
+    });
+
+    loadNotifications();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard | LifeLink</title>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="../../index.html" class="logo">🩸 LifeLink</a>
+    <nav>
+        <a href="../../index.html">Home</a>
+        <a href="#" id="logout">Logout</a>
+        <a href="notifications.html">🔔 Notifications</a>
+    </nav>
+</header>
+
+<main class="auth-container">
+    <div class="auth-card">
+        <span class="section-label">DONOR PORTAL</span>
+        <h1>Welcome to LifeLink!</h1>
+        <p>Thank you for being a blood donor. Your donation can save lives.</p>
+
+        <h3>Donor Dashboard</h3>
+
+        <p>From here, you will be able to:</p>
+
+        <ul>
+            <li>Register your donation availability.</li>
+            <li>Choose your preferred hospital.</li>
+            <li>Select your preferred donation date.</li>
+            <li>View updates from hospital staff.</li>
+        </ul>
+
+        <a href="donor-registration.html" class="btn-primary">
+            Register Donation Availability
+        </a>
+    </div>
+</main>
+
+<script>
+    document.getElementById("logout").addEventListener("click", async function(event) {
+        event.preventDefault();
+
+        await fetch("../../logout", {
+            method: "POST",
+            credentials: "include"
+        });
+
+        window.location.href = "login.html";
+    });
+</script>
+
+</body>
+</html>

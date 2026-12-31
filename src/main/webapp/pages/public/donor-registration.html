@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Registration | LifeLink</title>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="../../index.html" class="logo">🩸 LifeLink</a>
+    <nav>
+        <a href="donor-dashboard.html">Dashboard</a>
+        <a href="login.html">Logout</a>
+    </nav>
+</header>
+
+<main class="auth-container">
+    <div class="auth-card">
+        <span class="section-label">DONOR INFORMATION</span>
+        <h1>Become a Blood Donor</h1>
+        <p>Provide your information so hospital staff can coordinate your donation.</p>
+
+        <form id="donorForm">
+
+            <label for="bloodGroup">Blood Group</label>
+            <select id="bloodGroup" name="bloodGroup" required>
+                <option value="">Select blood group</option>
+                <option>A+</option>
+                <option>A-</option>
+                <option>B+</option>
+                <option>B-</option>
+                <option>AB+</option>
+                <option>AB-</option>
+                <option>O+</option>
+                <option>O-</option>
+            </select>
+
+            <label for="age">Age</label>
+            <input type="number" id="age" name="age" min="18" max="65" required>
+
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender" required>
+                <option value="">Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+
+            <label for="address">Your Location / Address</label>
+            <input type="text" id="address" name="address" required>
+
+            <label for="hospital">Preferred Hospital</label>
+            <select id="hospital" name="hospital" required>
+                <option value="">Select preferred hospital</option>
+                <option value="1">Tikur Anbessa Specialized Hospital</option>
+                <option value="2">St. Paul's Hospital Millennium Medical College</option>
+                <option value="3">Menelik II Referral Hospital</option>
+                <option value="4">Zewditu Memorial Hospital</option>
+                <option value="5">Yekatit 12 Hospital</option>
+                <option value="6">ALERT Comprehensive Specialized Hospital</option>
+                <option value="7">Gandhi Memorial Hospital</option>
+                <option value="8">Felege Hiwot Comprehensive Specialized Hospital</option>
+                <option value="9">Korean Hospital</option>
+            </select>
+
+            <label for="donationDate">Preferred Donation Date</label>
+            <input type="date" id="donationDate" name="donationDate" required>
+
+            <button type="submit" class="btn-primary">Submit Donor Information</button>
+
+            <p id="message"></p>
+        </form>
+    </div>
+</main>
+<script src="../../js/public/auth.js"></script>
+</body>
+</html>

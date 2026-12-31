@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Notifications | LifeLink</title>
+    <link rel="stylesheet" href="../../css/style.css">
+
+    <style>
+        .container {
+            width: 92%;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        .summary {
+            background: #fff0f0;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .count {
+            color: #dc3545;
+            font-weight: bold;
+            font-size: 22px;
+        }
+
+        .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .filter-btn {
+            padding: 10px 18px;
+            border: 1px solid #dc3545;
+            border-radius: 6px;
+            background: white;
+            color: #dc3545;
+            cursor: pointer;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        .notification {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #dc3545;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .notification.unread {
+            background: #fff5f5;
+        }
+
+        .notification p {
+            margin: 10px 0;
+        }
+
+        .notification small {
+            color: #777;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .error {
+            color: #dc3545;
+            padding: 20px;
+            background: #fff0f0;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🩸 LifeLink Staff Portal</h2>
+
+    <nav>
+        <a href="staff-dashboard.html">Dashboard</a>
+        <a href="manage-donors.html">Donors</a>
+        <a href="manage-requests.html">Requests</a>
+        <a href="manage-donations.html">Donations</a>
+        <a href="staff-notifications.html">🔔 Notifications</a>
+        <a href="#" id="logoutLink">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h1>System Notifications</h1>
+
+    <div class="summary">
+        <h3>Unread Notifications</h3>
+        <span class="count" id="unreadCount">0</span>
+    </div>
+
+    <h3>Filter Notifications</h3>
+
+    <div class="filter-section">
+        <button class="filter-btn active" data-filter="ALL">All</button>
+        <button class="filter-btn" data-filter="DONOR">Donors</button>
+        <button class="filter-btn" data-filter="RECIPIENT">Recipients</button>
+        <button class="filter-btn" data-filter="UNREAD">Unread</button>
+    </div>
+
+    <div id="notificationList">
+        Loading notifications...
+    </div>
+
+</main>
+
+<script>
+    const notificationList = document.getElementById("notificationList");
+    const unreadCount = document.getElementById("unreadCount");
+
+    let allNotifications = [];
+    let currentFilter = "ALL";
+
+    async function loadNotifications() {
+        try {
+            const response = await fetch("../../staff-notifications", {
+                credentials: "include"
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.href = "../public/login.html";
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Unable to load notifications");
+            }
+
+            const data = await response.json();
+
+            allNotifications = data.notifications || [];
+            unreadCount.textContent = data.unreadCount || 0;
+
+            displayNotifications();
+
+        } catch (error) {
+            notificationList.innerHTML =
+                '<div class="error">Unable to load system notifications.</div>';
+
+            console.error(error);
+        }
+    }
+
+    function displayNotifications() {
+        notificationList.innerHTML = "";
+
+        let filtered = allNotifications;
+
+        if (currentFilter === "DONOR") {
+            filtered = allNotifications.filter(item =>
+                String(item.notificationType).toUpperCase() === "DONOR"
+            );
+
+        } else if (currentFilter === "RECIPIENT") {
+            filtered = allNotifications.filter(item =>
+                String(item.notificationType).toUpperCase() === "RECIPIENT"
+            );
+
+        } else if (currentFilter === "UNREAD") {
+            filtered = allNotifications.filter(item =>
+                item.isRead === false ||
+                item.isRead === 0 ||
+                item.isRead === "0"
+            );
+        }
+
+        if (filtered.length === 0) {
+            notificationList.innerHTML =
+                '<div class="empty">No notifications found for this filter.</div>';
+            return;
+        }
+
+        filtered.forEach(item => {
+            const card = document.createElement("div");
+
+            const isRead = item.isRead === true ||
+                item.isRead === 1 ||
+                item.isRead === "1";
+
+            card.className = isRead
+                ? "notification"
+                : "notification unread";
+
+            const message = document.createElement("p");
+            message.textContent = item.message;
+
+            const user = document.createElement("p");
+            user.textContent =
+                "User: " + item.fullName + " (" + item.role + ")";
+
+            const email = document.createElement("p");
+            email.textContent = "Email: " + item.email;
+
+            const type = document.createElement("p");
+            type.textContent = "Type: " + item.notificationType;
+
+            const date = document.createElement("small");
+            date.textContent = "Date: " + item.createdAt;
+            const status = document.createElement("p");
+            status.textContent = isRead ? "✓ Read" : "● Unread";
+
+            if (!isRead) {
+                const button = document.createElement("button");
+                button.textContent = "Mark as Read";
+                button.className = "filter-btn";
+
+                button.addEventListener("click", async function () {
+                    try {
+                        const response = await fetch("../../staff-mark-notification-read", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/x-www-form-urlencoded"
+                            },
+                            credentials: "include",
+                            body: "notificationId=" + encodeURIComponent(item.notificationId)
+                        });
+
+                        const result = await response.json();
+
+                        if (result.success) {
+                            loadNotifications();
+                        } else {
+                            alert(result.message);
+                        }
+                    } catch (error) {
+                        alert("Unable to update notification.");
+                        console.error(error);
+                    }
+                });
+
+                card.appendChild(button);
+            }
+
+            card.appendChild(status);
+            card.appendChild(message);
+            card.appendChild(user);
+            card.appendChild(email);
+            card.appendChild(type);
+            card.appendChild(date);
+            card.appendChild(status);
+
+            notificationList.appendChild(card);
+        });
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(button => {
+        button.addEventListener("click", function() {
+
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            this.classList.add("active");
+
+            currentFilter = this.dataset.filter;
+
+            displayNotifications();
+        });
+    });
+
+    document.getElementById("logoutLink").addEventListener("click",
+        async function(event) {
+
+            event.preventDefault();
+
+            await fetch("../../logout", {
+                method: "POST",
+                credentials: "include"
+            });
+
+            window.location.href = "../public/login.html";
+        }
+    );
+
+    loadNotifications();
+</script>
+
+</body>
+</html>

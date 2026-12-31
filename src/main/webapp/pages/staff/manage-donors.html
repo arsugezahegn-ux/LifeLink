@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Donors | LifeLink</title>
+    <link rel="stylesheet" href="../../css/style.css">
+
+    <style>
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #d62839;
+            color: white;
+        }
+
+        .status-available {
+            color: green;
+            font-weight: bold;
+        }
+
+        .status-unavailable {
+            color: #d62839;
+            font-weight: bold;
+        }
+
+        .page-content {
+            width: 95%;
+            max-width: 1200px;
+            margin: 40px auto;
+        }
+
+        .availability-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            background: #198754;
+        }
+
+        .availability-btn.unavailable {
+            background: #d62839;
+        }
+
+        .availability-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .filter-container input,
+        .filter-container select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            min-width: 200px;
+            flex: 1;
+        }
+
+        .filter-container input:focus,
+        .filter-container select:focus {
+            outline: none;
+            border-color: #d62839;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="../../index.html" class="logo">🩸 LifeLink</a>
+
+    <nav>
+        <a href="staff-dashboard.html">Dashboard</a>
+        <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+</header>
+
+<main class="page-content">
+
+    <span class="section-label">HOSPITAL STAFF PORTAL</span>
+
+    <h1>Registered Donors</h1>
+
+    <p>
+        Review donor information and manage donor availability
+        after medical assessment.
+    </p>
+
+    <div class="filter-container">
+        <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by name, phone, or email..."
+                oninput="filterDonors()"
+        >
+
+        <select id="bloodGroupFilter" onchange="filterDonors()">
+            <option value="">All Blood Groups</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+        </select>
+
+        <select id="availabilityFilter" onchange="filterDonors()">
+            <option value="">All Availability</option>
+            <option value="1">Available</option>
+            <option value="0">Unavailable</option>
+        </select>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Blood Group</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Address</th>
+                <th>Preferred Hospital</th>
+                <th>Donation Date</th>
+                <th>Availability</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody id="donorTable">
+            <tr>
+                <td colspan="12">Loading donors...</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p id="message"></p>
+
+</main>
+
+<script>
+
+    async function loadDonors() {
+
+        const table = document.getElementById("donorTable");
+        const message = document.getElementById("message");
+
+        table.innerHTML = '<tr><td colspan="12">Loading donors...</td></tr>';
+
+        try {
+
+            const response = await fetch("../../manage-donors", {
+                credentials: "include"
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.href = "../public/login.html";
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Could not load donors. HTTP " + response.status);
+            }
+
+            const donors = await response.json();
+
+            table.innerHTML = "";
+
+            if (!Array.isArray(donors) || donors.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="12">No donors registered yet.</td></tr>';
+                return;
+            }
+
+            donors.forEach(donor => {
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    donor.donorId,
+                    donor.fullName,
+                    donor.bloodGroup,
+                    donor.age,
+                    donor.gender,
+                    donor.phone,
+                    donor.email,
+                    donor.address,
+                    donor.hospital,
+                    donor.donationDate
+                ];
+
+                values.forEach(value => {
+
+                    const cell = document.createElement("td");
+
+                    cell.textContent = value ?? "";
+
+                    row.appendChild(cell);
+
+                });
+
+                const isAvailable =
+                    Number(donor.available) === 1 ||
+                    donor.available === true;
+
+                const statusCell = document.createElement("td");
+
+                statusCell.textContent = isAvailable
+                    ? "Available"
+                    : "Unavailable";
+
+                statusCell.className = isAvailable
+                    ? "status-available"
+                    : "status-unavailable";
+
+                row.appendChild(statusCell);
+
+                const actionCell = document.createElement("td");
+
+                const button = document.createElement("button");
+
+                button.className = isAvailable
+                    ? "availability-btn unavailable"
+                    : "availability-btn";
+
+                button.textContent = isAvailable
+                    ? "Mark Unavailable"
+                    : "Mark Available";
+
+                button.addEventListener("click", function() {
+
+                    updateAvailability(
+                        donor.donorId,
+                        !isAvailable,
+                        button
+                    );
+
+                });
+
+                actionCell.appendChild(button);
+
+                row.appendChild(actionCell);
+
+                table.appendChild(row);
+
+            });
+
+        } catch (error) {
+
+            message.textContent = error.message;
+            message.style.color = "#d62839";
+
+            table.innerHTML =
+                '<tr><td colspan="12">Unable to load donor records.</td></tr>';
+
+        }
+
+    }
+
+    function filterDonors() {
+        const search = document.getElementById("searchInput").value.toLowerCase();
+        const bloodGroup = document.getElementById("bloodGroupFilter").value;
+        const availability = document.getElementById("availabilityFilter").value;
+
+        const rows = document.querySelectorAll("#donorTable tr");
+
+        rows.forEach(row => {
+            if (row.cells.length < 12) return;
+
+            const name = row.cells[1].textContent.toLowerCase();
+            const group = row.cells[2].textContent;
+            const phone = row.cells[5].textContent.toLowerCase();
+            const email = row.cells[6].textContent.toLowerCase();
+            const status = row.cells[10].textContent.trim();
+
+            const matchesSearch =
+                name.includes(search) ||
+                phone.includes(search) ||
+                email.includes(search);
+
+            const matchesBlood = !bloodGroup || group === bloodGroup;
+
+            const matchesAvailability =
+                !availability ||
+                (availability === "1" && status === "Available") ||
+                (availability === "0" && status === "Unavailable");
+
+            row.style.display =
+                matchesSearch && matchesBlood && matchesAvailability
+                    ? ""
+                    : "none";
+        });
+    }
+
+
+    async function updateAvailability(donorId, available, button) {
+
+        const message = document.getElementById("message");
+
+        if (!confirm("Are you sure you want to update this donor's availability?")) {
+            return;
+        }
+
+        button.disabled = true;
+
+        try {
+
+            const response = await fetch("../../update-donor-availability", {
+
+                method: "POST",
+
+                credentials: "include",
+
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+
+                body: new URLSearchParams({
+                    donorId: donorId,
+                    available: available ? "1" : "0"
+                })
+
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Update failed.");
+            }
+
+            message.textContent = result.message;
+            message.style.color = "green";
+
+            await loadDonors();
+
+        } catch (error) {
+
+            message.textContent = error.message;
+            message.style.color = "#d62839";
+
+            button.disabled = false;
+
+        }
+
+    }
+
+
+    document.getElementById("logoutBtn").addEventListener("click", async function(event) {
+
+        event.preventDefault();
+
+        await fetch("../../logout", {
+            method: "POST",
+            credentials: "include"
+        });
+
+        window.location.href = "../public/login.html";
+
+    });
+
+
+    loadDonors();
+
+</script>
+
+</body>
+</html>

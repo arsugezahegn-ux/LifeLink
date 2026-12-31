@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Blood | LifeLink</title>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="../../index.html" class="logo">🩸 LifeLink</a>
+    <nav>
+        <a href="recipient-dashboard.html">Dashboard</a>
+        <a href="login.html">Logout</a>
+    </nav>
+</header>
+
+<main class="auth-container">
+    <div class="auth-card">
+        <span class="section-label">BLOOD REQUEST</span>
+        <h1>Request Blood</h1>
+        <p>Provide the patient information. Hospital staff will coordinate your request.</p>
+
+        <form id="recipientForm">
+
+            <label for="patientName">Patient Full Name</label>
+            <input type="text" id="patientName" name="patientName" required>
+
+            <label for="doctorName">Doctor Name</label>
+            <input type="text" id="doctorName" name="doctorName" required>
+
+            <label for="hospital">Hospital</label>
+            <select id="hospital" name="hospital" required>
+                <option value="">Select hospital</option>
+                <option value="1">Tikur Anbessa Specialized Hospital</option>
+                <option value="2">St. Paul's Hospital Millennium Medical College</option>
+                <option value="3">Menelik II Referral Hospital</option>
+                <option value="4">Zewditu Memorial Hospital</option>
+                <option value="5">Yekatit 12 Hospital</option>
+                <option value="6">ALERT Comprehensive Specialized Hospital</option>
+                <option value="7">Gandhi Memorial Hospital</option>
+                <option value="8">Felege Hiwot Comprehensive Specialized Hospital</option>
+                <option value="9">Korean Hospital</option>
+            </select>
+
+            <label for="bloodGroup">Required Blood Group</label>
+            <select id="bloodGroup" name="bloodGroup" required>
+                <option value="">Select blood group</option>
+                <option>A+</option>
+                <option>A-</option>
+                <option>B+</option>
+                <option>B-</option>
+                <option>AB+</option>
+                <option>AB-</option>
+                <option>O+</option>
+                <option>O-</option>
+            </select>
+
+            <label for="units">Number of Units Needed</label>
+            <input type="number" id="units" name="units" min="1" max="20" required>
+
+            <label for="dateNeeded">Date Blood Is Needed</label>
+            <input type="date" id="dateNeeded" name="dateNeeded" required>
+
+            <label for="reason">Reason for Blood Request</label>
+            <textarea id="reason" name="reason" rows="3" required></textarea>
+
+            <label for="urgency">Urgency Level</label>
+            <select id="urgency" name="urgency" required>
+                <option value="">Select urgency</option>
+                <option value="Low">Low - Scheduled surgery</option>
+                <option value="Moderate">Moderate - Moderate anemia</option>
+                <option value="High">High - Severe anemia requiring urgent transfusion</option>
+                <option value="Critical">Critical - Major bleeding with shock</option>
+            </select>
+
+            <button type="submit" class="btn-primary">Submit Blood Request</button>
+
+            <p id="message"></p>
+        </form>
+    </div>
+</main>
+
+<script src="../../js/public/auth.js"></script>
+</body>
+</html>
