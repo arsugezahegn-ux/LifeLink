@@ -1,1 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeLink | Blood Donation Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
 
+        body {
+            background: #fff;
+            color: #333;
+        }
+
+        header {
+            background: #b51224;
+            color: white;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            font-weight: bold;
+        }
+
+        .hero {
+            min-height: 550px;
+            background: linear-gradient(120deg, #fff0f1, #ffffff);
+            display: flex;
+            align-items: center;
+            padding: 60px 10%;
+        }
+
+        .hero-content {
+            max-width: 650px;
+        }
+
+        .hero h2 {
+            color: #b51224;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #b51224;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .button:hover {
+            background: #850d1a;
+        }
+
+        .features {
+            padding: 65px 8%;
+            text-align: center;
+        }
+
+        .features h2 {
+            color: #b51224;
+            margin-bottom: 35px;
+            font-size: 32px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            padding: 30px 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #ddd;
+        }
+
+        .card h3 {
+            color: #b51224;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            line-height: 1.6;
+        }
+
+        footer {
+            background: #222;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media(max-width: 650px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 8px;
+                display: inline-block;
+            }
+
+            .hero h2 {
+                font-size: 35px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🩸 LifeLink</h1>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="https://github.com/arsugezahegn-ux/LifeLink">GitHub</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <h2>One Donation Can Save Three Lives.</h2>
+        <p>
+            LifeLink is a Blood Donation Management System designed
+            to improve the coordination of blood donation activities
+            between donors, recipients, and hospital staff.
+        </p>
+        <a class="button" href="#features">Explore LifeLink</a>
+        <a class="button" href="https://github.com/arsugezahegn-ux/LifeLink">View Project</a>
+    </div>
+</section>
+
+<section class="features" id="about">
+    <h2>About LifeLink</h2>
+    <p>
+        Our goal is to make blood donation coordination more organized,
+        accessible, and efficient through technology.
+    </p>
+</section>
+
+<section class="features" id="features">
+    <h2>Our System Modules</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>🩸 Donor Portal</h3>
+            <p>Register as a donor, provide blood group information,
+            and submit preferred donation dates.</p>
+        </div>
+
+        <div class="card">
+            <h3>🏥 Recipient Portal</h3>
+            <p>Submit blood requests and receive updates
+            about donation coordination.</p>
+        </div>
+
+        <div class="card">
+            <h3>👩‍⚕️ Hospital Staff Portal</h3>
+            <p>Manage donors, review blood requests,
+            coordinate donations, and generate reports.</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>© 2026 LifeLink | Blood Donation Management System</p>
+    <p>Connecting Donors. Supporting Lives. ❤️</p>
+</footer>
+
+</body>
+</html>
