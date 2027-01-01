@@ -10,7 +10,8 @@ public class DBConnection {
             "jdbc:mysql://localhost:3306/lifelink_db";
 
     private static final String USER = "root";
-    private static final String PASSWORD = System.getenv("#Arsema13163");
+
+    private static final String PASSWORD = "#Arsema13163";
 
     public static Connection getConnection() throws SQLException {
         try {
